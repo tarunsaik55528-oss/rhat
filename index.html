@@ -4,6 +4,11 @@
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
 <title>Rainwater Harvesting Feasibility & Awareness Tool</title>
+  <!-- Three.js CDN — renderer, scene, camera, core objects -->
+  <script src="https://unpkg.com/three@0.160.0/build/three.min.js"></script>
+  <!-- Three.js extensions (needed for OrbitControls, ACES tone mapping) -->
+  <script src="https://unpkg.com/three@0.160.0/examples/jsm/controls/OrbitControls.js"></script>
+  <script src="https://unpkg.com/three@0.160.0/examples/jsm/postprocessing/ACESFilmicToneMapping.js"></script>
 <style>
   :root {
     --bg: #050505;
@@ -396,11 +401,11 @@
         document.getElementById('stage-video').load();
       }
 
-      // Pause all other videos
+      // Pause all other video sources by pausing the main video element
+      // and resetting the correct source when it's shown
       sources.forEach(s => {
         if (s.getAttribute('data-chapter') !== chapter) {
-          s.pause();
-          s.currentTime = 0;
+          s.style.display = 'none';
         }
       });
 

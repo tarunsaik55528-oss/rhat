@@ -1,0 +1,17 @@
+{
+  "name": "rhat-rainwater-harvesting",
+  "version": "1.0.0",
+  "description": "Rainwater Harvesting Feasibility & Awareness Tool - Cinematic scroll-driven website",
+  "private": true,
+  "scripts": {
+    "build": "echo 'No build step needed - HTML/Three.js website'",
+    "predeploy": "echo 'Pre-deploy complete'",
+    "deploy": "echo 'Deploy complete'"
+  },
+  "dependencies": {
+    "three": "^0.160.0"
+  },
+  "devDependencies": {
+    "vite": "^5.2.0"
+  }
+}

@@ -524,7 +524,7 @@
 
     // ── Build Storm Particles ──
     function buildStorm() {
-      const dropletCount = isMobileDevice() ? 500 : 1500;
+      const dropletCount = isMobileDevice ? 500 : 1500;
       const dropletGeometry = new THREE.SphereGeometry(0.05, 6, 6);
 
       dropletMaterial = new THREE.MeshStandardMaterial({

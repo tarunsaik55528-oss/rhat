@@ -361,10 +361,10 @@
       const video = document.getElementById('stage-video');
       const videoPlaceholder = document.getElementById('video-placeholder');
 
-      // Set up video sources
+      // Set up video sources (removed media query to support all devices)
       let sourceHtml = '';
       for (const [key, path] of Object.entries(videos)) {
-        sourceHtml += `<source src="${path}" media="(max-width: 768px)" data-chapter="${key}" style="display:none;">`;
+        sourceHtml += `<source src="${path}" data-chapter="${key}" style="display:none;">`;
       }
       video.innerHTML = sourceHtml;
 
@@ -425,40 +425,68 @@
       });
     }
 
-    // Update video based on scroll position
+    // Update video and captions based on scroll position
     function updateVideoFromScroll(scrollY) {
-      const scrollPercent = Math.min(scrollY / totalScroll, 1);
+      const maxScroll = document.documentElement.scrollHeight - window.innerHeight;
+      const scrollPercent = maxScroll > 0 ? Math.min(scrollY / maxScroll, 1) : 0;
 
-      // Determine which chapter we're in
+      // ── Update Captions ──
+      const captions = document.querySelectorAll('.caption');
+      captions.forEach(cap => {
+        const dataIn = parseFloat(cap.getAttribute('data-in'));
+        const dataHold = parseFloat(cap.getAttribute('data-hold'));
+        const dataOut = parseFloat(cap.getAttribute('data-out'));
+
+        let opacity = 0;
+        let transform = 'translateY(20px)';
+
+        if (scrollPercent >= dataIn && scrollPercent <= dataOut) {
+          // Fade in
+          if (scrollPercent < dataIn + 0.02) {
+            opacity = (scrollPercent - dataIn) / 0.02;
+            transform = `translateY(${20 * (1 - opacity)}px)`;
+          }
+          // Hold
+          else if (scrollPercent <= dataOut - 0.02) {
+            opacity = 1;
+            transform = 'translateY(0)';
+          }
+          // Fade out
+          else {
+            opacity = (dataOut - scrollPercent) / 0.02;
+            transform = `translateY(${-20 * (1 - opacity)}px)`;
+          }
+        }
+
+        cap.style.opacity = opacity;
+        // Maintain centering if needed
+        if (cap.classList.contains('cap-center')) {
+          cap.style.transform = `translate(-50%, calc(-50% + ${transform.replace('translateY(', '').replace(')', '')}))`;
+        } else {
+          cap.style.transform = transform;
+        }
+        cap.style.pointerEvents = opacity > 0.5 ? 'auto' : 'none';
+      });
+
+      // ── Update Video ──
       let activeChapter = null;
-      let prevChapter = null;
-
       for (const [chapter, frac] of Object.entries(scrollFractions)) {
         if (scrollPercent >= frac.in && scrollPercent <= frac.out) {
           activeChapter = chapter;
           break;
         }
-        prevChapter = chapter;
       }
 
       if (!activeChapter) {
-        // Before first chapter or after last
-        if (scrollPercent < scrollFractions.ch01.in) {
-          activeChapter = 'ch01';
-        } else {
-          activeChapter = 'ch09';
-        }
+        activeChapter = scrollPercent < scrollFractions.ch01.in ? 'ch01' : 'ch09';
       }
 
-      // If chapter changed, transition videos
       if (currentVideo !== activeChapter) {
         playChapterVideo(activeChapter);
       }
 
-      // Update video playback rate based on scroll speed
       const video = document.getElementById('stage-video');
       if (video.readyState > 0 && videoState === 'playing') {
-        // Map scroll progress (0-1) to video progress (0-1)
         const frac = scrollFractions[activeChapter];
         const targetProgress = (scrollPercent - frac.in) / (frac.out - frac.in);
         const clampedProgress = Math.max(0, Math.min(1, targetProgress));

@@ -194,7 +194,6 @@
   <!-- Video stages -->
   <div id="video-placeholder"></div>
   <video id="stage-video" playsinline autoplay muted loop aria-label="Rainwater harvesting journey">
-    <source src="" type="video/mp4">
   </video>
 
   <!-- Film scene (fallback) -->
@@ -361,16 +360,18 @@
       const video = document.getElementById('stage-video');
       const videoPlaceholder = document.getElementById('video-placeholder');
 
-      // Set up video sources (removed media query to support all devices)
-      let sourceHtml = '';
+      // Set up video sources - ensure ch01 is first with src
+      let sourceHtml = `<source src="${videos.ch01}" data-chapter="ch01">`;
       for (const [key, path] of Object.entries(videos)) {
-        sourceHtml += `<source src="${path}" data-chapter="${key}" style="display:none;">`;
+        if (key !== 'ch01') {
+          sourceHtml += `<source data-chapter="${key}">`;
+        }
       }
       video.innerHTML = sourceHtml;
 
-      // Set first video
+      // Play first video
       video.load();
-      playChapterVideo('ch01');
+      video.play().catch(e => console.log('Autoplay prevented:', e));
 
       // Video click/gesture handling for mobile
       video.addEventListener('click', () => {
@@ -396,27 +397,22 @@
       currentVideo = chapter;
       videoState = 'transitioning';
 
-      // Hide all video sources
+      const video = document.getElementById('stage-video');
       const sources = document.querySelectorAll('#stage-video source');
-      sources.forEach(s => s.style.display = 'none');
 
-      // Show the correct video source
-      const correctSource = document.querySelector(`#stage-video source[data-chapter="${chapter}"]`);
-      if (correctSource) {
-        correctSource.style.display = 'block';
-        document.getElementById('stage-video').load();
-      }
-
-      // Pause all other video sources by pausing the main video element
-      // and resetting the correct source when it's shown
+      // Set src on active source, remove from others
       sources.forEach(s => {
-        if (s.getAttribute('data-chapter') !== chapter) {
-          s.style.display = 'none';
+        if (s.getAttribute('data-chapter') === chapter) {
+          s.setAttribute('src', videos[chapter]);
+        } else {
+          s.removeAttribute('src');
         }
       });
 
+      // Reload video to pick up the new source
+      video.load();
+
       // Play the selected video
-      const video = document.getElementById('stage-video');
       video.play().then(() => {
         videoState = 'playing';
       }).catch(e => {

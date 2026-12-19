@@ -1,0 +1,706 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Rainwater Harvesting Feasibility & Awareness Tool</title>
+<style>
+  :root {
+    --bg: #050505;
+    --bg2: #0a0a0f;
+    --fg: #f0f4f8;
+    --muted: #a8b2c4;
+    --accent: #19b5fe;
+    --accent-dim: rgba(25, 181, 254, 0.15);
+    --card: rgba(10, 12, 18, 0.7);
+    --border: rgba(255, 255, 255, 0.08);
+    --success: #38bdf8;
+    --warning: #f59e0b;
+    --error: #f87171;
+  }
+
+  * { margin: 0; padding: 0; box-sizing: border-box; }
+  html { scroll-behavior: auto; }
+  body {
+    font-family: 'SF Display', 'Segoe UI', system-ui, -apple-system, sans-serif;
+    background: var(--bg);
+    color: var(--fg);
+    overflow-x: hidden;
+    -webkit-font-smoothing: antialiased;
+  }
+
+  /* ── Loader ── */
+  #loader {
+    position: fixed; inset: 0; z-index: 100;
+    background: var(--bg);
+    display: flex; flex-direction: column; align-items: center; justify-content: center;
+    gap: 28px; transition: opacity 0.8s ease;
+  }
+  #loader.done { opacity: 0; pointer-events: none; }
+  #loader .mark {
+    font-size: 15px; letter-spacing: 0.5em; text-indent: 0.5em;
+    color: var(--accent); text-transform: uppercase; font-weight: 500;
+  }
+  #loader .bar {
+    width: 180px; height: 1px; background: rgba(25, 181, 254, 0.2);
+    overflow: hidden; position: relative;
+  }
+  #loader .bar i {
+    position: absolute; left: 0; top: 0; bottom: 0; width: 0%;
+    background: var(--accent); display: block;
+    transition: width 0.2s ease;
+  }
+
+  /* ── Video stages ── */
+  .stage-video {
+    position: fixed; inset: 0; z-index: 1; width: 100%; height: 100%;
+    object-fit: cover; pointer-events: none;
+    background-size: cover; background-position: center;
+  }
+  #video-placeholder { position: fixed; inset: 0; z-index: 2; background: var(--bg); }
+
+  /* ── Track ── */
+  #track { height: 900vh; position: relative; }
+  #stage {
+    position: sticky; top: 0; height: 100vh; width: 100%;
+    overflow: hidden; background: var(--bg);
+  }
+  #film { position: absolute; inset: 0; width: 100%; height: 100%; display: block; }
+
+  /* ── Vignette ── */
+  #vignette {
+    position: absolute; inset: 0; z-index: 5; pointer-events: none;
+    background:
+      radial-gradient(ellipse 62% 68% at 50% 50%, transparent 52%, rgba(5, 5, 5, 0.9) 96%),
+      linear-gradient(to right, rgba(5, 5, 5, 0.9), transparent 18%, transparent 82%, rgba(5, 5, 5, 0.9));
+  }
+
+  /* ── Captions ── */
+  .caption {
+    position: absolute; z-index: 10; opacity: 0; pointer-events: none;
+    will-change: opacity, transform;
+  }
+  .caption h1 { font-size: clamp(44px, 7vw, 96px); font-weight: 600; letter-spacing: -0.02em; line-height: 1.02; }
+  .caption h2 { font-size: clamp(30px, 4.2vw, 60px); font-weight: 600; letter-spacing: -0.015em; line-height: 1.05; }
+  .caption p { margin-top: 14px; font-size: clamp(15px, 1.4vw, 20px); color: var(--muted); font-weight: 400; letter-spacing: 0.01em; max-width: 34ch; }
+
+  .cap-center { left: 50%; top: 50%; transform: translate(-50%, -50%); text-align: center; }
+  .cap-center p { margin-left: auto; margin-right: auto; }
+  .cap-left { left: 7vw; top: 50%; transform: translateY(-50%); }
+  .cap-right { right: 7vw; top: 50%; transform: translateY(-50%); text-align: right; }
+  .cap-right p { margin-left: auto; }
+  .cap-top { left: 50%; top: 12vh; transform: translateX(-50%); text-align: center; }
+  .cap-bottom { left: 50%; bottom: 10vh; transform: translateX(-50%); text-align: center; }
+
+  /* ── Scroll cue ── */
+  #scroll-cue {
+    position: absolute; bottom: 4.5vh; left: 50%; transform: translateX(-50%);
+    z-index: 10; display: flex; flex-direction: column; align-items: center; gap: 10px;
+    color: var(--muted); font-size: 12px; letter-spacing: 0.3em; text-indent: 0.3em;
+    text-transform: uppercase; transition: opacity 0.5s ease;
+  }
+  #scroll-cue::after {
+    content: ""; width: 1px; height: 34px;
+    background: linear-gradient(to bottom, var(--accent), transparent);
+    animation: cue 1.8s ease-in-out infinite;
+  }
+  @keyframes cue {
+    0%, 100% { transform: translateY(0); opacity: 1; }
+    50% { transform: translateY(8px); opacity: 0.4; }
+  }
+
+  /* ── CTA ── */
+  .cta {
+    margin-top: 30px; pointer-events: auto;
+    display: inline-block; padding: 14px 38px;
+    border: 1px solid var(--accent);
+    border-radius: 100px;
+    color: var(--accent); text-decoration: none;
+    font-size: 15px; letter-spacing: 0.12em; text-transform: uppercase;
+    transition: background 0.3s ease, color 0.3s ease;
+  }
+  .cta:hover { background: var(--accent); color: var(--bg); }
+
+  /* ── Outro ── */
+  #outro {
+    min-height: 60vh; display: flex; flex-direction: column;
+    align-items: center; justify-content: center; gap: 12px;
+    text-align: center; padding: 10vh 24px;
+  }
+  #outro .mark { color: var(--accent); letter-spacing: 0.5em; text-indent: 0.5em; font-size: 13px; text-transform: uppercase; }
+  #outro p { color: var(--muted); font-size: 14px; }
+
+  /* ── Calculator overlay ── */
+  #calc-overlay {
+    position: fixed; inset: 0; z-index: 100; background: rgba(5, 5, 5, 0.8);
+    backdrop-filter: blur(4px); display: none; align-items: center; justify-content: center;
+  }
+  #calc-overlay.active { display: flex; }
+  #calc { width: 90%; max-width: 420px; background: var(--card); border: 1px solid var(--border);
+    border-radius: 16px; padding: 32px 24px; }
+    #calc h2 { font-size: 20px; font-weight: 600; margin-bottom: 24px; letter-spacing: -0.01em; }
+    #calc .field { margin-bottom: 20px; }
+    #calc .label { font-size: 14px; color: var(--muted); margin-bottom: 8px; display: block; }
+    #calc input {
+      width: 100%; background: var(--bg); border: 1px solid var(--border);
+      border-radius: 8px; padding: 12px 16px; font-size: 16px; color: var(--fg);
+      font-family: inherit; outline: none; transition: border-color 0.2s;
+    }
+    #calc input:focus { border-color: var(--accent); }
+    #calc input.error { border-color: var(--error); }
+    #calc .error-msg { margin-top: 8px; font-size: 12px; color: var(--error); display: none; }
+    #calc .error-msg.visible { display: block; }
+    #calc .row { display: grid; grid-template-columns: 1fr 1fr; gap: 16px; margin-top: 16px; }
+    #calc .row > *:first-child { grid-column: span 2; }
+    #calc button {
+      width: 100%; background: var(--accent); color: var(--bg);
+      border: none; border-radius: 100px; padding: 14px; font-size: 16px;
+      font-weight: 600; font-family: inherit; cursor: pointer; margin-top: 16px;
+      transition: background 0.2s, transform 0.1s;
+    }
+    #calc button:hover { background: #0ea5e9; }
+    #calc button:active { transform: scale(0.98); }
+    #calc .result { margin-top: 20px; padding-top: 20px; border-top: 1px solid var(--border); }
+    #calc .result .litres { font-size: 32px; font-weight: 700; color: var(--accent); margin-bottom: 4px; }
+    #calc .result .kl { font-size: 18px; color: var(--muted); }
+    #calc .result .formula { margin-top: 12px; font-size: 12px; color: var(--muted); font-family: inherit; }
+
+  /* ── Mobile menu ── */
+  #mobile-menu { display: none; position: fixed; inset: 0; z-index: 200;
+    background: var(--bg); flex-direction: column; justify-content: center; gap: 24px; }
+  #mobile-menu.active { display: flex; }
+  #mobile-menu a { font-size: 24px; color: var(--fg); text-decoration: none; }
+
+</style>
+</head>
+<body>
+  <!-- Loader -->
+  <div id="loader">
+    <div class="mark">Rainwater</div>
+    <div class="bar"><i id="loadbar"></i></div>
+  </div>
+
+  <!-- Video stages -->
+  <div id="video-placeholder"></div>
+  <video id="stage-video" playsinline autoplay muted loop aria-label="Rainwater harvesting journey">
+    <source src="" type="video/mp4">
+  </video>
+
+  <!-- Film scene (fallback) -->
+  <div id="track">
+    <div id="stage">
+      <canvas id="film"></canvas>
+      <div id="vignette"></div>
+
+      <!-- Stage captions -->
+
+      <!-- Stage 01: Rain -->
+      <div class="caption cap-center" data-in="-0.05" data-hold="0.02" data-out="0.05">
+        <h1>RAIN <span class="accent">BECOMES</span> RESOURCE.</h1>
+      </div>
+
+      <!-- Stage 02: Rooftop -->
+      <div class="caption cap-left" data-in="0.10" data-hold="0.07" data-out="0.14">
+        <h2>RAIN FALLS</h2>
+        <p>→ ROOF RECEIVES IT</p>
+        <p>→ WATER FLOWS</p>
+      </div>
+
+      <!-- Stage 03: Collection -->
+      <div class="caption cap-left" data-in="0.22" data-hold="0.06" data-out="0.25">
+        <h2>COLLECTION</h2>
+        <p>ROOF ↓ GUTTER ↓ DOWNPIPE ↓ COLLECTION</p>
+      </div>
+
+      <!-- Stage 04: First Flush -->
+      <div class="caption cap-left" data-in="0.34" data-hold="0.05" data-out="0.37">
+        <h2>FIRST FLUSH</h2>
+        <p>INITIAL RUNOFF ↓ DIVERSION ↓ CLEANER WATER</p>
+      </div>
+
+      <!-- Stage 05: Filtration -->
+      <div class="caption cap-left" data-in="0.46" data-hold="0.05" data-out="0.49">
+        <h2>FILTRATION</h2>
+        <p>MESH ↓ GRAVEL ↓ SAND ↓ CLEANER WATER</p>
+      </div>
+
+      <!-- Stage 06: Storage -->
+      <div class="caption cap-left" data-in="0.58" data-hold="0.05" data-out="0.61">
+        <h2>STORAGE</h2>
+        <p>WATER SAVED</p>
+      </div>
+
+      <!-- Stage 07: Calculation -->
+      <div class="caption cap-left" data-in="0.70" data-hold="0.05" data-out="0.73">
+        <h2>HOW MUCH CAN YOU HARVEST?</h2>
+      </div>
+
+      <!-- Stage 08: Water Saved -->
+      <div class="caption cap-left" data-in="0.82" data-hold="0.05" data-out="0.85">
+        <h2>WATER SAVED.</h2>
+      </div>
+
+      <!-- Stage 09: Awareness -->
+      <div class="caption cap-left" data-in="0.92" data-hold="0.05" data-out="0.97">
+        <h2>RAIN IS NOT WASTE.</h2>
+        <p>CAPTURE IT. FILTER IT. STORE IT. USE IT.</p>
+      </div>
+
+      <div id="scroll-cue">Scroll</div>
+    </div>
+  </div>
+
+  <!-- Calculator overlay -->
+  <div id="calc-overlay">
+    <div id="calc">
+      <h2>Calculate Your Harvest</h2>
+
+      <div class="field">
+        <label class="label" for="rainfall">Rainfall (mm)</label>
+        <input type="number" id="rainfall" placeholder="e.g. 100" min="0" step="0.1">
+        <div class="error-msg" id="rainfall-error"></div>
+      </div>
+
+      <div class="field">
+        <label class="label" for="roof-area">Roof Area (m²)</label>
+        <input type="number" id="roof-area" placeholder="e.g. 100" min="0.1" step="0.1">
+        <div class="error-msg" id="roof-area-error"></div>
+      </div>
+
+      <div class="field">
+        <label class="label" for="roof-type">Roof Type</label>
+        <select id="roof-type">
+          <option value="0.8">Concrete</option>
+          <option value="0.9">Metal</option>
+          <option value="0.6">Tile</option>
+          <option value="0.7">Other</option>
+        </select>
+      </div>
+
+      <button id="calc-btn">CALCULATE</button>
+
+      <div class="result" id="result">
+        <div class="litres" id="litres"></div>
+        <div class="kl" id="kl"></div>
+        <div class="formula" id="formula"></div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Mobile menu -->
+  <div id="mobile-menu">
+    <a href="#">Rain</a>
+    <a href="#">Rooftop</a>
+    <a href="#">Collection</a>
+    <a href="#">First Flush</a>
+    <a href="#">Filtration</a>
+    <a href="#">Storage</a>
+    <a href="#">Calculation</a>
+    <a href="#">Water Saved</a>
+    <a href="#">Awareness</a>
+  </div>
+
+  <script type="module">
+    // ── RHAT Video Integration ──
+    const videos = {
+      ch01: 'rhat_ch01_rain.mp4',      // RAIN - opens storm experience
+      ch02: 'rhat_ch02_rooftop.mp4',   // ROOFTOPPER - rain hits roof, flows to gutter
+      ch03: 'rhat_ch03_collection.mp4', // COLLECTION - water into gutter, downpipe
+      ch04: 'rhat_ch04_first_flush.mp4', // FIRST FLUSH - dirty runoff diverted
+      ch05: 'rhat_ch05_filtration.mp4', // FILTRATION - mesh, gravel, sand
+      ch06: 'rhat_ch06_storage.mp4',    // STORAGE - water enters tank
+      ch07: 'rhat_ch07_calculation.mp4', // CALCULATION - pull away to calculator
+      ch08: 'rhat_ch08_water_saved.mp4', // WATER SAVED - result emerges from water
+      ch09: 'rhat_ch09_awareness.mp4'   // AWARENESS - storm clears, final message
+    };
+
+    const stageDurations = {
+      ch01: 5,   // 5 seconds
+      ch02: 5,
+      ch03: 5,
+      ch04: 5,
+      ch05: 5,
+      ch06: 5,
+      ch07: 5,
+      ch08: 5,
+      ch09: 5
+    };
+
+    // Scroll fractions per chapter (printed by build_master in skill pipeline)
+    // These correspond to the data-in/data-out values in the captions
+    const scrollFractions = {
+      ch01: { in: -0.05, hold: 0.02, out: 0.05 },     // RAIN
+      ch02: { in: 0.10, hold: 0.07, out: 0.14 },     // ROOFTOPPER
+      ch03: { in: 0.22, hold: 0.06, out: 0.25 },     // COLLECTION
+      ch04: { in: 0.34, hold: 0.05, out: 0.37 },     // FIRST FLUSH
+      ch05: { in: 0.46, hold: 0.05, out: 0.49 },     // FILTRATION
+      ch06: { in: 0.58, hold: 0.05, out: 0.61 },     // STORAGE
+      ch07: { in: 0.70, hold: 0.05, out: 0.73 },     // CALCULATION
+      ch08: { in: 0.82, hold: 0.05, out: 0.85 },     // WATER SAVED
+      ch09: { in: 0.92, hold: 0.05, out: 0.97 }      // AWARENESS
+    };
+
+    let currentVideo = null;
+    let videoState = 'paused'; // playing, paused, transitioning
+    let scrollProgress = 0;
+    let totalScroll = 900; // 900vh
+
+    // Initialize videos
+    function initVideos() {
+      const video = document.getElementById('stage-video');
+      const videoPlaceholder = document.getElementById('video-placeholder');
+
+      // Set up video sources
+      let sourceHtml = '';
+      for (const [key, path] of Object.entries(videos)) {
+        sourceHtml += `<source src="${path}" media="(max-width: 768px)" data-chapter="${key}" style="display:none;">`;
+      }
+      video.innerHTML = sourceHtml;
+
+      // Set first video
+      video.load();
+      playChapterVideo(ch01);
+
+      // Video click/gesture handling for mobile
+      video.addEventListener('click', () => {
+        if (video.paused) video.play();
+        else video.pause();
+      });
+
+      // Mobile tap to play
+      if (/iPhone|iPad|Android/i.test(navigator.userAgent)) {
+        video.muted = true;
+        video.play().then(() => {}) .catch(e => console.log('Autoplay prevented:', e));
+      }
+    }
+
+    // Play chapter video
+    function playChapterVideo(chapter) {
+      if (currentVideo === chapter && videoState === 'playing') {
+        // Already playing this chapter - just rewind to start
+        document.getElementById('stage-video').currentTime = 0;
+        return;
+      }
+
+      currentVideo = chapter;
+      videoState = 'transitioning';
+
+      // Hide all video sources
+      const sources = document.querySelectorAll('#stage-video source');
+      sources.forEach(s => s.style.display = 'none');
+
+      // Show the correct video source
+      const correctSource = document.querySelector(`#stage-video source[data-chapter="${chapter}"]`);
+      if (correctSource) {
+        correctSource.style.display = 'block';
+        document.getElementById('stage-video').load();
+      }
+
+      // Pause all other videos
+      sources.forEach(s => {
+        if (s.getAttribute('data-chapter') !== chapter) {
+          s.pause();
+          s.currentTime = 0;
+        }
+      });
+
+      // Play the selected video
+      const video = document.getElementById('stage-video');
+      video.play().then(() => {
+        videoState = 'playing';
+      }).catch(e => {
+        videoState = 'paused';
+        console.log('Video play prevented:', e);
+      });
+    }
+
+    // Update video based on scroll position
+    function updateVideoFromScroll(scrollY) {
+      const scrollPercent = Math.min(scrollY / totalScroll, 1);
+
+      // Determine which chapter we're in
+      let activeChapter = null;
+      let prevChapter = null;
+
+      for (const [chapter, frac] of Object.entries(scrollFractions)) {
+        if (scrollPercent >= frac.in && scrollPercent <= frac.out) {
+          activeChapter = chapter;
+          break;
+        }
+        prevChapter = chapter;
+      }
+
+      if (!activeChapter) {
+        // Before first chapter or after last
+        if (scrollPercent < scrollFractions.ch01.in) {
+          activeChapter = 'ch01';
+        } else {
+          activeChapter = 'ch09';
+        }
+      }
+
+      // If chapter changed, transition videos
+      if (currentVideo !== activeChapter) {
+        playChapterVideo(activeChapter);
+      }
+
+      // Update video playback rate based on scroll speed
+      const video = document.getElementById('stage-video');
+      if (video.readyState > 0 && videoState === 'playing') {
+        // Map scroll progress (0-1) to video progress (0-1)
+        const frac = scrollFractions[activeChapter];
+        const targetProgress = (scrollPercent - frac.in) / (frac.out - frac.in);
+        const clampedProgress = Math.max(0, Math.min(1, targetProgress));
+        video.currentTime = clampedProgress * video.duration;
+      }
+    }
+
+    // ── Three.js Scene (atmospheric effects around videos) ──
+    let scene, camera, renderer, controls;
+    let rainParticles, roofMesh, gutterMesh, downpipeMesh, filterMesh, tankMesh;
+    let frameCount = 0;
+    let totalFrames = 0;
+    let isMobile = /iPhone|iPad|Android/i.test(navigator.userAgent);
+
+    // ── Calculator state ──
+    let calcState = {
+      rainfall: null,
+      roofArea: null,
+      runoffCoeff: 0.8,
+      storageCapacity: null,
+      resultLitres: null,
+      resultKl: null
+    };
+
+    const ROOF_COEFFS = { '0.8': 'Concrete', '0.9': 'Metal', '0.6': 'Tile', '0.7': 'Other' };
+
+    // ── Init Three.js (as atmospheric overlay) ──
+    function initThree() {
+      scene = new THREE.Scene();
+      scene.fog = new THREE.FogExp2(0x050505, 0.003);
+
+      camera = new THREE.PerspectiveCamera(60, window.innerWidth / window.innerHeight, 0.1, 2000);
+      camera.position.set(0, 20, 100);
+
+      renderer = new THREE.WebGLRenderer({ antialias: true, alpha: true });
+      renderer.setSize(window.innerWidth, window.innerHeight);
+      renderer.setPixelRatio(Math.min(window.devicePixelRatio, 2));
+      renderer.toneMapping = THREE.ACESFilmicToneMapping;
+      renderer.toneMappingExposure = 1.2;
+      document.getElementById('film').appendChild(renderer.domElement);
+
+      controls = new OrbitControls(camera, renderer.domElement);
+      controls.enableDamping = true;
+      controls.dampingFactor = 0.05;
+      controls.maxPolarAngle = Math.PI / 2.2;
+      controls.minDistance = 20;
+      controls.maxDistance = 200;
+      controls.target.set(0, 5, 0);
+
+      // Build storm particles that react to video atmosphere
+      buildStorm();
+
+      animate();
+    }
+
+    // ── Build Storm Particles ──
+    function buildStorm() {
+      const dropletCount = isMobileDevice() ? 500 : 1500;
+      const dropletGeometry = new THREE.SphereGeometry(0.05, 6, 6);
+
+      dropletMaterial = new THREE.MeshStandardMaterial({
+        color: 0xffffff,
+        transparent: true,
+        opacity: 0.8
+      });
+
+      rainParticles = new THREE.InstancedMesh(dropletGeometry, dropletMaterial, dropletCount);
+      rainParticles.count = 0;
+
+      const rainPositions = [];
+      const rainSizes = [];
+      const rainOffsets = [];
+
+      for (let i = 0; i < dropletCount; i++) {
+        const x = (Math.random() - 0.5) * 80;
+        const y = (Math.random() - 0.5) * 60;
+        const z = Math.random() * 40;
+        rainPositions.push(x, y, z);
+
+        const size = 0.02 + Math.random() * 0.06;
+        rainSizes.push(size);
+
+        rainOffsets.push(Math.random() * Math.PI * 2);
+      }
+
+      rainParticles.count = dropletCount;
+      rainParticles.instanceMatrix.setUsage(THREE.DynamicDrawUsage);
+
+      const sizeAttrib = new THREE.InstancedBufferAttribute(new Float32Array(rainSizes.length * 1), 1);
+      const offsetAttrib = new THREE.InstancedBufferAttribute(new Float32Array(rainOffsets.length * 1), 1);
+      rainParticles.instanceSize = 1;
+      rainParticles.instanceMatrix.setUsage(THREE.DynamicDrawUsage);
+
+      scene.add(rainParticles);
+
+      // Ground plane
+      const groundGeo = new THREE.PlaneGeometry(100, 100);
+      const groundMat = new THREE.MeshStandardMaterial({
+        color: 0x0a0a15,
+        transparent: true,
+        opacity: 0.5,
+        side: THREE.doubleSide
+      });
+      const ground = new THREE.Mesh(groundGeo, groundMat);
+      ground.rotation.x = -Math.PI / 2;
+      ground.position.y = -0.1;
+      scene.add(ground);
+
+      // Mist
+      const mistCount = 100;
+      const mistGeo = new THREE.SphereGeometry(0.1, 6, 6);
+      const mistMat = new THREE.MeshStandardMaterial({ color: 0x7fb3ff, transparent: true, opacity: 0.3 });
+      const mistMesh = new THREE.InstancedMesh(mistGeo, mistMat, mistCount);
+      mistMesh.count = 0;
+      const mistPositions = [];
+      for (let i = 0; i < mistCount; i++) {
+        mistPositions.push(
+          (Math.random() - 0.5) * 60,
+          (Math.random() - 0.5) * 30,
+          -20 + Math.random() * 10
+        );
+      }
+      mistMesh.count = mistCount;
+      mistMesh.instanceMatrix.setUsage(THREE.DynamicDrawUsage);
+      const mistAttr = new THREE.InstancedBufferAttribute(new Float32Array(mistPositions.length), 1);
+      mistMesh.instanceMatrix.setAttribute(mistAttr);
+      scene.add(mistMesh);
+
+      this.rainParticles = rainParticles;
+    }
+
+    // ── Resize ──
+    function onResize() {
+      camera.aspect = window.innerWidth / window.innerHeight;
+      camera.updateProjectionMatrix();
+      renderer.setSize(window.innerWidth, window.innerHeight);
+    }
+    window.addEventListener('resize', onResize);
+
+    // ── Init ──
+    document.addEventListener('DOMContentLoaded', () => {
+      initThree();
+      initVideos();
+
+      // Calculator event listeners
+      document.getElementById('calc-btn').addEventListener('click', performCalculation);
+
+      document.getElementById('rainfall').addEventListener('input', (e) => {
+        if (e.target.value) {
+          e.target.classList.remove('error');
+          document.getElementById('rainfall-error').classList.remove('visible');
+        }
+      });
+
+      document.getElementById('roof-area').addEventListener('input', (e) => {
+        if (e.target.value) {
+          e.target.classList.remove('error');
+          document.getElementById('roof-area-error').classList.remove('visible');
+        }
+      });
+
+      // Close calculator on escape
+      document.addEventListener('keydown', (e) => {
+        if (e.key === 'Escape') {
+          document.getElementById('calc-overlay').classList.remove('active');
+        }
+      });
+    });
+
+    // ── Start ──
+    window.addEventListener('load', () => {
+      // Hide loader after first frame
+      setTimeout(() => {
+        const loader = document.getElementById('loader');
+        loader.classList.add('done');
+      }, 2000);
+
+      // Initialize total frames for scroll calculation
+      totalFrames = 900; // corresponds to 900vh track height
+
+      // Set up scroll event to drive videos
+      document.addEventListener('scroll', () => {
+        const scrollY = window.scrollY || window.pageYOffset;
+        updateVideoFromScroll(scrollY);
+      });
+    });
+
+    // ── Calculator ──
+    function performCalculation() {
+      const rainfall = parseFloat(document.getElementById('rainfall').value) || 0;
+      const roofArea = parseFloat(document.getElementById('roof-area').value) || 0;
+      const roofType = document.getElementById('roof-type').value;
+
+      // Validation
+      let valid = true;
+      let errorMsg = '';
+
+      if (isNaN(rainfall) || rainfall < 0) {
+        valid = false;
+        errorMsg = 'Rainfall must be a non-negative number';
+        document.getElementById('rainfall').classList.add('error');
+        document.getElementById('rainfall-error').classList.add('visible');
+      } else {
+        document.getElementById('rainfall').classList.remove('error');
+        document.getElementById('rainfall-error').classList.remove('visible');
+      }
+
+      if (isNaN(roofArea) || roofArea <= 0) {
+        valid = false;
+        errorMsg = 'Roof area must be greater than zero';
+        document.getElementById('roof-area').classList.add('error');
+        document.getElementById('roof-area-error').classList.add('visible');
+      } else {
+        document.getElementById('roof-area').classList.remove('error');
+        document.getElementById('roof-area-error').classList.remove('visible');
+      }
+
+      if (!valid) {
+        alert(errorMsg);
+        return;
+      }
+
+      // Calculation
+      const coeff = parseFloat(roofType);
+      const litres = rainfall * roofArea * coeff;
+      const kl = litres / 1000;
+
+      calcState.rainfall = rainfall;
+      calcState.roofArea = roofArea;
+      calcState.runoffCoeff = coeff;
+      calcState.resultLitres = litres;
+      calcState.resultKl = kl;
+
+      // Display
+      document.getElementById('litres').innerText = `${litres.toLocaleString()} L`;
+      document.getElementById('kl').innerText = `${kl.toFixed(1)} kL`;
+      document.getElementById('formula').innerText = `${rainfall} mm × ${roofArea} m² × ${coeff} = ${litres.toLocaleString()} L`;
+      document.getElementById('result').style.display = 'block';
+
+      // Storage capacity logic
+      const storageInput = prompt('Enter storage capacity (litres, optional, press Cancel to skip):');
+      if (storageInput !== null && storageInput !== '') {
+        const capacity = parseFloat(storageInput);
+        if (!isNaN(capacity) && capacity > 0) {
+          const percent = (capacity / litres) * 100;
+          alert(`Storage capacity: ${capacity.toLocaleString()} L\nHarvest: ${litres.toLocaleString()} L\n${percent.toFixed(1)}% of harvest fits in your tank.`);
+        }
+      }
+    }
+
+    function showError(msg) {
+      alert(msg);
+    }
+  </script>
+</body>
+</html>

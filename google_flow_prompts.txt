@@ -1,0 +1,228 @@
+RHAT — Rainwater Harvesting Feasibility & Awareness Tool
+Google Flow Prompts for all required visual assets
+
+================================================================================
+ASSET REQUIREMENT OVERVIEW (per scroll-site-generator vanilla architecture)
+
+ARCHITECTURE: Vanilla scroll-film
+- 1 Hero still (anchors all 9 chapter clips)
+- 9 Chapter clips via Kling v2.1 pro image-to-video
+- All anchor stills: 16:9 aspect ratio → 1920×1080 (Pro) or 1280×720 (Standard)
+- All clips: locked static camera, no camera movement
+- Clips chain: each starts from previous clip's last frame (anti-morphing)
+- Total ~10 stills + 9 clips including retries
+- Build_master slices ~12fps 1400px WebP frames (~15-25 MB total)
+- Captions placed using printed scroll fractions from build_master
+
+================================================================================
+ASSET 1: Hero Still (anchors ALL 9 chapter clips)
+
+ASSET NAME: rhat_hero_still
+TYPE: Image
+SCENE: Opening — Stage 01 RAIN, the cinematic opening moment
+PURPOSE: The hero still anchors every video clip — everything inherits from it.
+         This is the most important image; iterate here before any video spend.
+ASPECT RATIO: 16:9
+RESOLUTION: 1920×1080 (Kling Pro) or 1280×720 (Kling Standard)
+DURATION: N/A (still image)
+GOOGLE FLOW PROMPT:
+Cinematic monsoon environment, realistic Indian residential architecture during heavy rain. Dark storm clouds overhead, atmospheric mist, subtle wind moving tree branches. A realistic house with tiled roof visible, wet roof surface, rain droplets falling close to camera and in distance. Some foreground droplets slightly out of focus for depth perception. Distant rain streaks. Soft storm lighting, natural darkness, cinematic depth. The scene establishes rain as a resource about to be captured. Water droplets have different sizes: some foreground, some midground, some distant. Realistic water, not cartoon rain, not glowing particles. The main message "RAIN BECOMES RESOURCE" is integrated into the environment as typography, not a separate text section.
+CAMERA: Static, locked — no camera movement per skill requirements
+MOTION: Subtle atmospheric movement: drifting mist, gentle wind through foliage, falling rain droplets with parallax depth
+LIGHTING: Soft storm lighting, natural darkness, moonlight/overcast glow, realistic shadows
+CONTINUITY: This hero still anchors ALL 9 chapter clips. Every video clip's first frame must match this still's composition, lighting, and aspect ratio exactly. The rain pattern, cloud position, and house silhouette must be reproducible across all 9 clips.
+NEGATIVE PROMPT: camera movement, camera zoom, camera pan, subject morphing, duplicate rain droplets, extra objects appearing, hands, people, text watermark logo blur flicker background change glowing particles cartoon rain neon cyberpunk rainbow gradients excessive glassmorphism
+FILE NAME: rhat_hero_still.png
+
+================================================================================
+ASSET 2: Chapter 01 Clip — RAIN (opens the experience)
+
+ASSET NAME: rhat_ch01_rain
+TYPE: Video
+SCENE: Stage 01 — RAIN. The camera slowly moves forward through the storm as the visitor scrolls.
+PURPOSE: Opens the RHAT experience in a dark cinematic monsoon environment. Establishes the rain→resource journey.
+ASPECT RATIO: 16:9
+RESOLUTION: 1920×1080 (Kling Pro) or 1280×720 (Kling Standard)
+DURATION: 5 seconds (default) or 10 seconds if complex motion
+GOOGLE FLOW PROMPT:
+Cinematic monsoon environment, realistic Indian house with tiled roof during heavy rain. Camera slowly pushes forward through falling rain, depth of field: foreground rain droplets slightly out of focus, distant rain in background. Dark storm clouds overhead, atmospheric mist, subtle wind. Camera follows the journey of rainwater about to be captured. The water is the protagonist — viewer feels physically traveling through the storm. Rain looks like actual water: droplets of different sizes, some close and out of focus, others distant. No glowing particles, no cartoon rain, no simple vertical lines. Water droplets appear close to camera and in distance. Environment has depth. The scene introduces the main message: RAIN BECOMES RESOURCE. The camera movement is slow, tracking-forward, conveying the visitor entering the cinematic journey.
+CAMERA: Slow tracking forward, locked vertical position, gentle dolly movement toward the house. No camera pan, no zoom, no rotation. Static camera direction.
+MOTION: Rain droplets falling with parallax: foreground droplets larger and slower, distant droplets smaller and faster. Atmospheric mist drifting slowly left to right. Subtle wind moving tree branches. Camera moves forward at constant slow speed.
+LIGHTING: Soft storm lighting, natural darkness, overcast glow, realistic shadows from clouds and roof structures
+CONTINUITY: This clip's LAST FRAME must match the hero still's composition and lighting exactly, so the next clip (Stage 02) can chain from it seamlessly. The house silhouette, roof position, and rain pattern at the end of this clip must be identical to the hero still's frame.
+NEGATIVE PROMPT: camera movement, camera zoom, camera pan, subject morphing, duplicate rain droplets, extra objects appearing, hands, people, text watermark logo blur flicker background change glowing particles cartoon rain neon cyberpunk rainbow gradients excessive glassmorphism
+FILE NAME: rhat_ch01_rain.mp4
+
+================================================================================
+ASSET 3: Chapter 02 Clip — ROOFTOPPER (camera follows water to roof)
+
+ASSET NAME: rhat_ch02_rooftop
+TYPE: Video
+SCENE: Stage 02 — ROOFTOPPER. Camera reaches the rooftop, rain hits the roof, water flows toward gutter.
+PURPOSE: Camera follows rainwater to the rooftop. Visually communicates RAIN → ROOFTOP → WATER RUNOFF.
+ASPECT RATIO: 16:9
+RESOLUTION: 1920×1088 (Kling Pro) or 1280×720 (Kling Standard)
+DURATION: 5 seconds
+GOOGLE FLOW PROMPT:
+The camera has just entered the rooftop environment from the storm. Realistic house roof with tiles or concrete surface. Rain actively hitting the roof surface. Water droplets bouncing from the roof surface. Small puddles forming. Water trails running down the roof toward the edge. Gutter and gutter brackets visible at roof edge. Downpipe (drain pipe) visible. Surrounding environment: walls, small sections of garden. Rainwater naturally moves toward the gutter. The camera follows the water flow. Wet roof surface reflects some light. Realistic reflections on wet surfaces. The idea visually communicates: RAIN FALLS → ROOF RECEIVES IT → WATER FLOWS. Same physical environment as Stage 01, continuing the cinematic journey.
+CAMERA: Following the water flow, tracking shot moving across roof from one side to the other. No sudden movements. Smooth, controlled cinematic tracking.
+MOTION: Rainwater streams forming on roof surface, flowing toward gutter edge. Small streams merging. Water droplets bouncing from roof. Puddles forming and growing. Gutter brackets visible. Downpipe starting.
+LIGHTING: Consistent with Stage 01 — soft storm lighting, same shadow positions, same overall brightness. The transition must be seamless.
+CONTINUITY: This clip's FIRST FRAME must match the LAST FRAME of Stage 01 (rhat_ch01_rain.mp4) exactly in composition, lighting, and rain pattern. This is the anti-morphing system from the skill — the last frame of each clip becomes the first frame of the next. The house roof, rain intensity, and lighting must be identical.
+NEGATIVE PROMPT: camera movement, camera zoom, camera pan, subject morphing, duplicate raindrops, extra objects appearing, hands, people, text watermark logo blur flicker background change glowing particles cartoon rain neon cyberpunk rainbow gradients excessive glassmorphism
+FILE NAME: rhat_ch02_rooftop.mp4
+
+================================================================================
+ASSET 4: Chapter 03 Clip — COLLECTION (water into gutter and downpipe)
+
+ASSET NAME: rhat_ch03_collection
+TYPE: Video
+SCENE: Stage 03 — COLLECTION. Water enters gutter, flows through downpipe.
+PURPOSE: Shows the physical collection system: ROOF → GUTTER → DOWNPIPE → COLLECTION. Water enters gutter, multiple streams merge, flows into downpipe.
+ASPECT RATIO: 16:9
+RESOLUTION: 1920×1080 (Kling Pro) or 1280×720 (Kling Standard)
+DURATION: 5 seconds
+GOOGLE FLOW PROMPT:
+Camera follows water flowing across rooftop into the gutter. Small streams of rainwater merge into larger flows within the gutter. Gutter brackets visible. Water flows toward the downpipe (vertical drain pipe). Water enters the downpipe interior. Viewer follows the water downward. The gutter is full of accumulating water. Multiple small streams converge. The downpipe carries water downward. The physical system is clearly visible: roof, gutter, downpipe. Water movement is natural and continuous. The camera position follows the water as it enters the downpipe. The same residential building from Stages 01-02 continues.
+CAMERA: Following water downward into downpipe. Tracking shot: starts at gutter level, moves into downpipe interior. No camera pan/zoom/rotation. Locked vertical descent.
+MOTION: Water streams merging in gutter. Water entering downpipe. Ripples on gutter water. Small debris/dust visible in initial runoff (subtle). Water level in gutter rising slightly. Downpipe interior visible.
+LIGHTING: Consistent with Stages 01-02. The gutter and downpipe are part of the same roof structure, so lighting should match the storm environment.
+CONTINUITY: This clip's FIRST FRAME must match the LAST FRAME of Stage 02 (rhat_ch02_rooftop.mp4) exactly. The gutter position, downpipe location, and rain pattern at the clip start must be identical to the end of the previous clip.
+NEGATIVE PROMPT: camera movement, camera zoom, camera pan, subject morphing, duplicate raindrops, extra objects appearing, hands, people, text watermark logo blur flicker background change glowing particles cartoon rain neon cyberpunk rainbow gradients excessive glassmorphism
+FILE NAME: rhat_ch03_collection.mp4
+
+================================================================================
+ASSET 5: Chapter 04 Clip — FIRST FLUSH (dirty runoff diverted, cleaner water continues)
+
+ASSET NAME: rhat_ch04_first_flush
+TYPE: Video
+SCENE: Stage 04 — FIRST FLUSH. Initial runoff containing dust/dirt/debris is diverted. Cleaner rainwater continues forward.
+PURPOSE: Visually communicates that initial rainwater runoff contains dust, dirt, tiny debris, sediment. The first-flush mechanism diverts this initial dirty runoff. Cleaner rainwater continues through the system.
+ASPECT RATIO: 16:9
+RESOLUTION: 1920×1080 (Kling Pro) or 1280×720 (Kling Standard)
+DURATION: 5 seconds
+GOOGLE FLOW PROMPT:
+Water flowing from the downpipe into a first-flush diversion system. The initial runoff contains subtle dust, dirt, tiny debris, and sediment — visualized realistically but not disgustingly. A visible diversion mechanism: the initial dirty runoff is separated and diverted away. Cleaner rainwater continues forward through the system. The visual sequence clearly communicates: INITIAL RUNOFF → DIVERSION → CLEANER WATER CONTINUES. The dirt/debris is subtle: small particles, not pollution. The diversion is understandable without long explanation. The environment remains physically connected to the previous stage (downpipe → first-flush box). The tank/collection system layout is visible.
+CAMERA: Zoom-out or pull-back from downpipe into first-flush box structure. Slow, controlled cinematic movement. No sudden cuts.
+MOTION: Water entering first-flush box. Initial runoff with visible subtle particles settling. Diversion gate or separator activating. Cleaner water flowing out of the box toward next stage. Particles settling to bottom of diversion chamber.
+LIGHTING: Same storm lighting continuity. The first-flush box is part of the same conveyance system, so lighting matches the previous stages' style.
+CONTINUITY: This clip's FIRST FRAME must match the LAST FRAME of Stage 03 (rhat_ch03_collection.mp4) exactly. The downpipe exit point, water flow direction, and rain pattern must be identical at the chapter boundary.
+NEGATIVE PROMPT: camera movement, camera zoom, camera pan, subject morphing, duplicate raindrops, extra objects appearing, hands, people, text watermark logo blur flicker background change glowing particles cartoon rain neon cyberpunk rainbow gradients excessive glassmorphism
+FILE NAME: rhat_ch04_first_flush.mp4
+
+================================================================================
+ASSET 6: Chapter 05 Clip — FILTRATION (water through mesh, gravel, sand layers)
+
+ASSET NAME: rhat_ch05_filtration
+TYPE: Video
+SCENE: Stage 05 — FILTRATION. Water physically passes through mesh → gravel → sand layers, becoming cleaner.
+PURPOSE: Shows the filtration process physically. Water passes through mesh, gravel, and sand/filter media layers. Water becomes visibly cleaner emerging from the other side.
+ASPECT RATIO: 16:9
+RESOLUTION: 1920×1080 (Kling Pro) or 1280×720 (Kling Standard)
+DURATION: 5 seconds
+GOOGLE FLOW PROMPT:
+Cinematic close-up of a rainwater filtration system. Water physically passes through successive layers: MESH (catches larger particles) → GRAVEL (further filters) → SAND/FILTER MEDIA (final fine filtration). Water enters the mesh layer, travels through gravel bed, passes through sand layer. Small bubbles rise through the layers. Water becomes visibly cleaner at each stage. Wet gravel and wet sand/filter media look physical and realistic. Reflections on water surface as it moves through. The viewer clearly understands that the water is being filtered. Water emerging from the sand layer is notably cleaner. The filtration system feels like part of the same physical environment — gutters, pipes, and tank conduit continue from previous stages.
+CAMERA: Tracking shot moving through the filtration system from top to bottom, or around the system in a cinematic arc. No camera pan/zoom/rotation that disrupts continuity.
+MOTION: Water flowing into mesh. Water traveling through gravel layer. Water passing through sand. Small bubbles rising. Cleaner water emerging from bottom. Flow direction is left-to-right or top-to-bottom consistent with previous chapters.
+LIGHTING: Interior filtration system lighting — brighter than storm exterior, but still matching the overall cool/natural tone. Light shows water clarity improving through each layer.
+CONTINUITY: This clip's FIRST FRAME must match the LAST FRAME of Stage 04 (rhat_ch04_first_flush.mp4) exactly. The water exit point from the first-flush box, flow direction, and surrounding structure must be identical at the chapter boundary.
+NEGATIVE PROMPT: camera movement, camera zoom, camera pan, subject morphing, duplicate raindrops, extra objects appearing, hands, people, text watermark logo blur flicker background change glowing particles cartoon rain neon cyberpunk rainbow gradients excessive glassmorphism
+FILE NAME: rhat_ch05_filtration.mp4
+
+================================================================================
+ASSET 7: Chapter 06 Clip — STORAGE (water enters storage tank)
+
+ASSET NAME: rhat_ch06_storage
+TYPE: Video
+SCENE: Stage 06 — STORAGE. Water enters realistic storage tank, water level rises, tank reveals.
+PURPOSE: Follows cleaned water into a realistic storage tank. Tank looks like a real physical structure. Water level rises. Camera reveals tank body, inlet, outlet, overflow, water surface, ripples, reflections, surrounding ground, soil, vegetation.
+ASPECT RATIO: 16:9
+RESOLUTION: 1920×1080 (Kling Pro) or 1280×720 (Kling Standard)
+DURATION: 5 seconds
+GOOGLE FLOW PROMPT:
+Water flowing from the filtration system into a realistic storage tank. The tank is a real physical structure: cylindrical or rectangular, with inlet at top, outlet at side, overflow at top. Water visibly enters the tank through the inlet. The water level rises inside the tank. Ripples form on the water surface. Outlet visible. Tank body shown. Surrounding ground, soil, and vegetation moistened by water. Moisture visible. Realistic shadows fall across the tank. Atmospheric depth. The camera reveals the tank from a distance, then moves closer. The water level feels physically connected to the incoming filtered water. The tank does not look like a basic generic 3D primitive — it has structural details: bolts, coating texture, inlet/outlet fittings.
+CAMERA: Cinematic reveal — starts distant, pulling back/zooming out to show the complete tank in context with ground and vegetation, then moves closer to water surface. Or tracks around the tank. No sudden moves. Smooth, controlled.
+MOTION: Water stream entering tank inlet. Water level rising gradually. Ripples forming on water surface. Outlet pipe visible. Vegetation/ground getting moist. Water surface reflections moving.
+LIGHTING: Softer than storm stages — the environment is calming. Subtle sunlight or soft ambient light. Shadows are realistic but less dramatic than storm stage. Warmth may enter as the storm clears.
+CONTINUITY: This clip's FIRST FRAME must match the LAST FRAME of Stage 05 (rhat_ch05_filtration.mp4) exactly. The water exit point from the filtration system, flow direction, and surrounding structure must be identical at the chapter boundary.
+NEGATIVE PROMPT: camera movement, camera zoom, camera pan, subject morphing, duplicate raindrops, extra objects appearing, hands, people, text watermark logo blur flicker background change glowing particles cartoon rain neon cyberpunk rainbow gradients excessive glassmorphism
+FILE NAME: rhat_ch06_storage.mp4
+
+================================================================================
+ASSET 8: Chapter 07 Clip — CALCULATION (pull away from physical system)
+
+ASSET NAME: rhat_ch07_calculation
+TYPE: Video
+SCENE: Stage 07 — CALCULATION. Pull camera away from physical rainwater harvesting system into calculation interface.
+PURPOSE: After the physical system, slowly pull the camera away and reveal the calculation experience. The physical environment transitions naturally into the calculation. Title: "HOW MUCH CAN YOU HARVEST?" Inputs: Rainfall (mm), Roof Area (m²), Roof Type (Concrete/Metal/Tile/Other). Calculator scientifically correct.
+ASPECT RATIO: 16:9
+RESOLUTION: 1920×1080 (Kling Pro) or 1280×720 (Kling Standard)
+DURATION: 5 seconds
+GOOGLE FLOW PROMPT:
+Cinematic pull-away from the storage tank and filtration system. The camera slowly moves backward and upward, revealing the complete rainwater harvesting system: storage tank, filtration unit, downpipe, gutter, roof, and house in the monsoon rain. As the camera pulls away, the scene naturally transitions into a premium cinematic calculation interface. The physical environment fades into view: "HOW MUCH CAN YOU HARVEST?" title appears. Input fields: Rainfall (mm), Roof Area (m²), Roof Type dropdown: Concrete (0.8), Metal (0.9), Tile (0.6), Other (0.7). The interface feels like part of the cinematic environment — not a generic white form. Scientific formula: Estimated Harvest (litres) = Rainfall (mm) × Roof Area (m²) × Runoff Coefficient. 1 mm rainfall over 1 m² = 1 litre. Example: 100 mm × 100 m² × Concrete (0.8) = 8,000 litres = 8 kL. The calculator must handle invalid input correctly. Formula display. The transition from physical → calculation is smooth and natural.
+CAMERA: Slow pull-back and upward dolly. tracking shot moving away from the tank toward a wider view. No sudden acceleration. Constant slow speed. The transition from physical system to calculation interface is gradual.
+MOTION: Camera moves backward and upward. The physical system (tank, pipes, roof) becomes smaller in frame. The calculation interface gradually materializes. Dust particles floating in air. The atmosphere changes from stormy to calmer.
+LIGHTING: Transition lighting — storm lighting fades, calculation interface has its own premium lighting. The tone shifts from cool storm blues to warmer, premium cinematic tones.
+CONTINUITY: This clip's FIRST FRAME must match the LAST FRAME of Stage 06 (rhat_ch06_storage.mp4) exactly. The tank structure, water level, and surrounding ground must be identical at the chapter boundary. The pull-away must feel like a natural continuation of the same camera move.
+NEGATIVE PROMPT: camera movement, camera zoom, camera pan, subject morphing, duplicate objects, extra UI elements appearing prematurely, hands, people, text watermark logo blur flicker background change glowing particles neon cyberpunk excessive glassmorphism dashboard UI
+FILE NAME: rhat_ch07_calculation.mp4
+
+================================================================================
+ASSET 9: Chapter 08 Clip — WATER SAVED (result emerges from water/environment)
+
+ASSET NAME: rhat_ch08_water_saved
+TYPE: Video
+SCENE: Stage 08 — WATER SAVED. The calculation result emerges naturally from the water/environment. 8,000 L number with water droplets and reflections.
+PURPOSE: The calculation result becomes part of the cinematic experience. The number should emerge naturally from the water. Water droplets and flowing water gather around the typography. Reflections move across the number. The camera can slowly approach the result. Foreground droplets and atmospheric depth. The result feels like the climax of the calculation journey. Main message: WATER SAVED.
+ASPECT RATIO: 16:9
+RESOLUTION: 1920×1080 (Kling Pro) or 1280×720 (Kling Standard)
+DURATION: 5 seconds
+GOOGLE FLOW PROMPT:
+The calculation result visually emerges from the water environment. The number "8,000 L" or similar volume text rises naturally from the water surface. Water droplets gather around and float near the typography. Flowing water streams move across and around the number. Reflections on water surface move across the number. The camera slowly approaches the result number. Foreground droplets are close and slightly out of focus. Atmospheric depth is maintained. The climax of the calculation journey. Main message: WATER SAVED. The number emerges from the same water that was tracked through all 9 stages. The experience feels complete. The water looks premium and realistic, not plastic or glowing.
+CAMERA: Slow tracking forward approaching the result number. subtle depth of field: foreground droplets out of focus, number sharp, background softly blurred. No rapid camera moves.
+MOTION: Water droplets floating toward the number. Water streams flowing around it. Ripples on water surface moving. The number gradually becoming clear as camera approaches. Atmospheric particles floating.
+LIGHTING: Calmer than storm stages. The water surface reflects soft light. The number is illuminated. Warmth or neutral tone matching the calmer atmosphere.
+CONTINUITY: This clip's FIRST FRAME must match the LAST FRAME of Stage 07 (rhat_ch07_calculation.mp4) exactly. The transition from calculation interface to water result must be seamless. Any lingering elements from the calculator (input fields, buttons) must fade or transition naturally.
+NEGATIVE PROMPT: camera movement, camera zoom, camera pan, subject morphing, duplicate water droplets, extra objects appearing, hands, people, text watermark logo blur flicker background change glowing particles cartoon rain neon cyberpunk rainbow gradients excessive glassmorphism
+FILE NAME: rhat_ch08_water_saved.mp4
+
+================================================================================
+ASSET 10: Chapter 09 Clip — AWARENESS (calm after storm, final message)
+
+ASSET NAME: rhat_ch09_awareness
+TYPE: Video
+SCENE: Stage 09 — AWARENESS. Storm gradually becomes calm. Atmosphere changes from dramatic storm to peaceful environmental scene. Final message: "RAIN IS NOT WASTE. CAPTURE IT. FILTER IT. STORE IT. USE IT." Final title: RAINWATER HARVESTING.
+PURPOSE: The storm environment gradually becomes calm. The atmosphere changes from dramatic storm to peaceful environmental scene. Reveal the complete environment. Final message displayed. Camera slowly pulls back to reveal the complete system. The ending feels calm, powerful and memorable.
+ASPECT RATIO: 16:9
+RESOLUTION: 1920×1080 (Kling Pro) or 1280×720 (Kling Standard)
+DURATION: 5 seconds
+GOOGLE FLOW PROMPT:
+The storm gradually clears. Dark clouds dissipate or move away. The atmospheric mood shifts from dramatic monsoon to peaceful environmental scene. Greenery appears (wet ground, plants, house visible with rain damage minimized). Stored water is visible. The house is intact. Natural environment: soil, vegetation, moist ground. Soft atmosphere. Calm sky. Realistic reflections on wet surfaces. Subtle sunlight or soft ambient light replaces the storm lighting. The camera slowly pulls back, revealing the complete rainwater harvesting system: house, rooftop, gutter, downpipe, first-flush, filtration, storage tank. The complete journey is visible. Final message: "RAIN IS NOT WASTE. CAPTURE IT. FILTER IT. STORE IT. USE IT." Final title: "RAINWATER HARVESTING". The visitor should feel: "This is a cinematic environmental experience."
+CAMERA: Slow pull-back and upward dolly. The camera moves backward, revealing more of the complete environment with each fraction of scroll. No sudden moves. Smooth, controlled cinematic pull-back.
+MOTION: Clouds dissipating. Sunlight or soft ambient light increasing. Vegetation appearing or greening. Water level stabilizing in tank. The complete system becoming visible. The camera pulls back wide enough to see the full house + tank + ground setup.
+LIGHTing: Transition from storm to calm. Lightning fades. Soft ambient light increases. Warmth enters the scene. The color temperature shifts from cool storm blues to warmer natural tones.
+CONTINUITY: This clip's FIRST FRAME must match the LAST FRAME of Stage 08 (rhat_ch08_water_saved.mp4) exactly. The water result, any remaining water surface, and the beginning of the calm-clearing environment must be identical at the chapter boundary. The transition from "water saved" to "awareness" is the most critical continuity point.
+NEGATIVE PROMPT: camera movement, camera zoom, camera pan, subject morphing, duplicate raindrops, extra objects appearing, hands, people, text watermark logo blur flicker background change glowing particles cartoon rain neon cyberpunk rainbow gradients excessive glassmorphism
+FILE NAME: rhat_ch09_awareness.mp4
+
+================================================================================
+SUMMARY OF ALL 10 ASSETS
+
+1. rhat_hero_still.png         — Hero still (16:9, 1920×1080)
+2. rhat_ch01_rain.mp4          — Stage 01 RAIN (5s)
+3. rhat_ch02_rooftop.mp4       — Stage 02 ROOFTOPPER (5s)
+4. rhat_ch03_collection.mp4    — Stage 03 COLLECTION (5s)
+5. rhat_ch04_first_flush.mp4   — Stage 04 FIRST FLUSH (5s)
+6. rhat_ch05_filtration.mp4    — Stage 05 FILTRATION (5s)
+7. rhat_ch06_storage.mp4       — Stage 06 STORAGE (5s)
+8. rhat_ch07_calculation.mp4   — Stage 07 CALCULATION (5s)
+9. rhat_ch08_water_saved.mp4   — Stage 08 WATER SAVED (5s)
+10. rhat_ch09_awareness.mp4    — Stage 09 AWARENESS (5s)
+
+TOTAL: 1 hero still + 9 chapter clips = 10 assets
+ASPECT RATIO: All 16:9 → 1920×1080 (Kling Pro) or 1280×720 (Kling Standard)
+CLIP DURATION: All 5 seconds default (can be 10s for complex clips)
+CONTINUITY CHAIN: Each clip's FIRST FRAME = PREVIOUS CLIP'S LAST FRAME (anti-morphing system from skill)
+BUILD_MASTER OUTPUT: ~12fps 1400px WebP frames (~15-25 MB total) + per-chapter scroll fractions for caption placement
+
+INSTRUCTION: Generate all 10 assets in Google Flow. Organize them in a local folder. Then provide the exact asset location (e.g., D:\RHAT\assets or /home/user/rhat/assets). After I receive the asset location, I will READ THE SKILL + READ RHAT SPEC + INSPECT REPO + INSPECT ASSETS and implement the complete website.

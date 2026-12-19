@@ -4,11 +4,15 @@
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
 <title>Rainwater Harvesting Feasibility & Awareness Tool</title>
-  <!-- Three.js CDN — renderer, scene, camera, core objects -->
-  <script src="https://unpkg.com/three@0.160.0/build/three.min.js"></script>
-  <!-- Three.js extensions (needed for OrbitControls, ACES tone mapping) -->
-  <script src="https://unpkg.com/three@0.160.0/examples/jsm/controls/OrbitControls.js"></script>
-  <script src="https://unpkg.com/three@0.160.0/examples/jsm/postprocessing/ACESFilmicToneMapping.js"></script>
+  <!-- Three.js importmap for ES Modules -->
+  <script type="importmap">
+  {
+    "imports": {
+      "three": "https://cdn.jsdelivr.net/npm/three@0.160.0/build/three.module.js",
+      "three/addons/": "https://cdn.jsdelivr.net/npm/three@0.160.0/examples/jsm/"
+    }
+  }
+  </script>
 <style>
   :root {
     --bg: #050505;
@@ -461,6 +465,9 @@
     }
 
     // ── Three.js Scene (atmospheric effects around videos) ──
+    import * as THREE from 'three';
+    import { OrbitControls } from 'three/addons/controls/OrbitControls.js';
+
     let scene, camera, renderer, controls;
     let rainParticles, roofMesh, gutterMesh, downpipeMesh, filterMesh, tankMesh;
     let frameCount = 0;

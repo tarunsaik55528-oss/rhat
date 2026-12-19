@@ -579,21 +579,21 @@
       // Mist
       const mistCount = 100;
       const mistGeo = new THREE.SphereGeometry(0.1, 6, 6);
-      const mistMat = new THREE.MeshStandardMaterial({ color: 0x7fb3ff, transparent: true, opacity: 0.3 });
+      const mistMat = new THREE.MeshStandardMaterial({ color: 0x7fb3ff, transparent: true, opacity: 0.3, side: THREE.FrontSide });
       const mistMesh = new THREE.InstancedMesh(mistGeo, mistMat, mistCount);
-      mistMesh.count = 0;
-      const mistPositions = [];
+      mistMesh.count = mistCount;
+      mistMesh.instanceMatrix.setUsage(THREE.DynamicDrawUsage);
+      // Apply per-instance positions
+      const mistMatrix = new THREE.Matrix4();
       for (let i = 0; i < mistCount; i++) {
-        mistPositions.push(
+        mistMatrix.setPosition(
           (Math.random() - 0.5) * 60,
           (Math.random() - 0.5) * 30,
           -20 + Math.random() * 10
         );
+        mistMesh.setMatrixAt(i, mistMatrix);
       }
-      mistMesh.count = mistCount;
-      mistMesh.instanceMatrix.setUsage(THREE.DynamicDrawUsage);
-      const mistAttr = new THREE.InstancedBufferAttribute(new Float32Array(mistPositions.length), 1);
-      mistMesh.instanceMatrix.setAttribute(mistAttr);
+      mistMesh.instanceMatrix.needsUpdate = true;
       scene.add(mistMesh);
 
       this.rainParticles = rainParticles;

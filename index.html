@@ -471,8 +471,9 @@
     import { OrbitControls } from 'three/addons/controls/OrbitControls.js';
 
     let scene, camera, renderer, controls;
-    let rainParticles, roofMesh, gutterMesh, downpipeMesh, filterMesh, tankMesh;
-    let dropletMaterial;  // Three.js Points/Mesh material for rain droplets
+    let rainParticles, mistMesh, roofMesh, gutterMesh, downpipeMesh, filterMesh, tankMesh;
+    let dropletMaterial, mistMat;  // Three.js materials
+    let rainPositions = [], rainOffsets = [];
     let frameCount = 0;
     let totalFrames = 0;
     let isMobile = /iPhone|iPad|Android/i.test(navigator.userAgent);
@@ -535,11 +536,11 @@
       });
 
       rainParticles = new THREE.InstancedMesh(dropletGeometry, dropletMaterial, dropletCount);
-      rainParticles.count = 0;
+      rainParticles.count = dropletCount;
 
-      const rainPositions = [];
+      rainPositions = [];
       const rainSizes = [];
-      const rainOffsets = [];
+      rainOffsets = [];
 
       for (let i = 0; i < dropletCount; i++) {
         const x = (Math.random() - 0.5) * 80;
@@ -569,7 +570,7 @@
         color: 0x0a0a15,
         transparent: true,
         opacity: 0.5,
-        side: THREE.doubleSide
+        side: THREE.DoubleSide
       });
       const ground = new THREE.Mesh(groundGeo, groundMat);
       ground.rotation.x = -Math.PI / 2;
@@ -595,6 +596,43 @@
       }
       mistMesh.instanceMatrix.needsUpdate = true;
       scene.add(mistMesh);
+    }
+
+    // ── Animation Loop ──
+    const matrix = new THREE.Matrix4();
+    function animate() {
+      requestAnimationFrame(animate);
+      if (controls) controls.update();
+
+      const time = performance.now() * 0.001;
+
+      // Update rain
+      if (rainParticles && rainParticles.count > 0) {
+        for (let i = 0; i < rainParticles.count; i++) {
+          const x = rainPositions[i * 3];
+          let y = rainPositions[i * 3 + 1];
+          const z = rainPositions[i * 3 + 2];
+          const offset = rainOffsets[i];
+
+          // Simple falling animation
+          y -= (0.5 + Math.random() * 0.2);
+          if (y < -30) y = 30;
+          rainPositions[i * 3 + 1] = y;
+
+          matrix.setPosition(x, y, z);
+          rainParticles.setMatrixAt(i, matrix);
+        }
+        rainParticles.instanceMatrix.needsUpdate = true;
+      }
+
+      // Update mist (subtle drift)
+      if (mistMesh) {
+        mistMesh.rotation.y += 0.001;
+      }
+
+      if (renderer && scene && camera) {
+        renderer.render(scene, camera);
+      }
     }
 
     // ── Resize ──
